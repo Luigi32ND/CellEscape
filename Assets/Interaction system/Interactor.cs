@@ -6,19 +6,26 @@ using UnityEngine.InputSystem;
 
 public class Interactor : MonoBehaviour
 {
+
     [SerializeField] private Transform _interactionPoint;
     [SerializeField] private float _interactionPointRadius = 0.5f;
     [SerializeField] private float _capsuleHeight = 1.5f;
+    private float _TextTime = 0.5f;
     [SerializeField] private LayerMask _interactableMask;
     [SerializeField] private Interaction_Prompt_UI _interactionPromptUI;
 
     private readonly Collider[] _colliders = new Collider[3];
     [SerializeField] private int _numFound;
+    [SerializeField] private bool _hasHook;
+    [SerializeField] private bool _hasKey;
+
+  
 
     private IInteractable _interactable; 
 
     private void Update()
     {
+        
         Vector3 point0 = _interactionPoint.position + Vector3.up * (_capsuleHeight * 0.5f - _interactionPointRadius);
         Vector3 point1 = _interactionPoint.position - Vector3.up * (_capsuleHeight * 0.5f - _interactionPointRadius);
 
@@ -38,7 +45,37 @@ public class Interactor : MonoBehaviour
             {
                 if (!_interactionPromptUI.IsDisplayed) _interactionPromptUI.SetUp(_interactable.InteractionPrompt);
 
-                if (Keyboard.current.eKey.wasPressedThisFrame) _interactable.Interact(this);
+                if (Keyboard.current.eKey.wasPressedThisFrame)
+                {
+                    _interactable.Interact(this);
+
+                    Debug.Log(_colliders[0].gameObject.name);
+
+                    if (_colliders[0].GetComponent<HookItem>().Hook())
+                    {
+                        _hasHook = true;
+                        _interactionPromptUI.SetUp(_colliders[0].GetComponent<HookItem>().InteractionPrompt);
+                    }
+                    else
+                    {
+                        _hasHook = false;
+                        _interactionPromptUI.SetUp(_colliders[0].GetComponent<HookItem>().InteractionPrompt);
+                    }
+                }
+                    if (Keyboard.current.eKey.wasPressedThisFrame)
+                    {
+                        if (_hasHook == true)
+                        {
+                            _colliders[0].GetComponent<Key>().HasKey();
+                            _interactionPromptUI.SetUp(_colliders[0].GetComponent<Key>().InteractionPrompt);
+                            _hasKey = true;
+                        }
+                        else if (_hasHook == false)
+                        {
+                            _hasKey = false;
+                            _interactionPromptUI.SetUp(_colliders[0].GetComponent<Key>().InteractionPrompt);
+                        }
+                    }
             }
         }
         else
