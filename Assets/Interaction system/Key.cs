@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Key : MonoBehaviour, IInteractable
+public class Key : MonoBehaviour
 {
     [SerializeField] private bool _key;
     [SerializeField] private string _Num;
@@ -23,11 +23,18 @@ public class Key : MonoBehaviour, IInteractable
         {
             Debug.Log("Obtained Key");
             _prompt = _promptsuccess;
-             return true;
+            return true;
+        }
+        else if (_key == false)
+        {
+            _prompt = _promptfailure;
+            return false;
         }
         else
+        {
             _prompt = _promptfailure;
-        return false;
+            return false;
+        }
     }
 }
 

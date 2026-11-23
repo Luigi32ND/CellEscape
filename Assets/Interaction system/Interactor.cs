@@ -37,11 +37,11 @@ public class Interactor : MonoBehaviour
                     _interactableMask
                 );
 
-        if (_numFound > 0 )
+        if (_numFound > 0)
         {
             _interactable = _colliders[0].GetComponent<IInteractable>();
 
-            if ( _interactable != null)
+            if (_interactable != null)
             {
                 if (!_interactionPromptUI.IsDisplayed) _interactionPromptUI.SetUp(_interactable.InteractionPrompt);
 
@@ -51,9 +51,14 @@ public class Interactor : MonoBehaviour
 
                     Debug.Log(_colliders[0].gameObject.name);
 
-                    if (_colliders[0].GetComponent<HookItem>().Hook())
+                    if (_colliders[0].GetComponent<HookItem>().Hook() == true)
                     {
                         _hasHook = true;
+                        _interactionPromptUI.SetUp(_colliders[0].GetComponent<HookItem>().InteractionPrompt);
+                    }
+                    else if (_colliders[0].GetComponent<HookItem>().Hook() == false)
+                    {
+                        _hasHook = false;
                         _interactionPromptUI.SetUp(_colliders[0].GetComponent<HookItem>().InteractionPrompt);
                     }
                     else
@@ -62,20 +67,31 @@ public class Interactor : MonoBehaviour
                         _interactionPromptUI.SetUp(_colliders[0].GetComponent<HookItem>().InteractionPrompt);
                     }
                 }
+                while (_hasHook == true)
+                {
+
+                    if (!_interactionPromptUI.IsDisplayed) _interactionPromptUI.SetUp(_interactable.InteractionPrompt);
                     if (Keyboard.current.eKey.wasPressedThisFrame)
                     {
-                        if (_hasHook == true)
+                        if (_hasHook == true && _colliders[0].GetComponent<Key>().HasKey() == true)
                         {
                             _colliders[0].GetComponent<Key>().HasKey();
                             _interactionPromptUI.SetUp(_colliders[0].GetComponent<Key>().InteractionPrompt);
                             _hasKey = true;
+                            _hasHook = false;
                         }
-                        else if (_hasHook == false)
+                        else if (_hasHook == false || _colliders[0].GetComponent<Key>().HasKey() == false)
+                        {
+                            _hasKey = false;
+                            _interactionPromptUI.SetUp(_colliders[0].GetComponent<Key>().InteractionPrompt);
+                        }
+                        else
                         {
                             _hasKey = false;
                             _interactionPromptUI.SetUp(_colliders[0].GetComponent<Key>().InteractionPrompt);
                         }
                     }
+                }
             }
         }
         else
